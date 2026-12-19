@@ -189,6 +189,11 @@ getSettingsR = do
                         <a .btn .btn-default href=@{AuthR (PluginR "orcid" ["forward"])}>_{MsgNewORCID}
                     <p>
 
+                    <label>_{MsgLogout}
+                    <div>
+                        <a .btn .btn-default href=@{AuthR LogoutR}>_{MsgLogOut}
+                    <p>
+
             <!-- <section .site-setting>
                 <h2>_{MsgSite}
                 <div.panel>

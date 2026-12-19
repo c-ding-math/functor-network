@@ -26,6 +26,8 @@ EnterPasswordResetEmail: Enter your e-mail address below, and a password reset e
 Or: or
 LogIn: Log in
 Login: Login
+LogOut: Log out
+Logout: Logout
 SignInWithEmail: Log in with email
 RegisterLong: Register a new account
 SignInWithGoogle: Log in with Google
