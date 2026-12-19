@@ -111,6 +111,7 @@
     overflow:visible;
   }
   .entry-title, .entry-body {
+    color: #000; /* easyprint issue: https://github.com/Kozea/WeasyPrint/issues/1497 */
     font-family: Georgia, "Times New Roman", Times, serif;
   }
 }
