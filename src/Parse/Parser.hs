@@ -30,7 +30,8 @@ import Text.RE.Replace
 import Text.RE.TDFA
 import Yesod.Form.Fields
 import qualified Data.ByteString.Lazy.Char8 as BL8
-import Data.Text
+import Data.Text (Text)
+import qualified Data.Text as T
 import Data.Text.IO
 import qualified Data.Text.Read as TR
 import qualified Data.Text.Lazy.Builder as TB
@@ -85,9 +86,9 @@ parse mFileName tmpDir parser docData = do
     renderedText <- case exitCode of
             ExitSuccess ->
                 if takeExtension output == ".pdf"
-                    then return $ pack output
+                    then return $ T.pack output
                     else do
-                        outputText <- Import.catch (Data.Text.IO.readFile $ tmpDir</>output) (\e -> return $ pack $ show (e :: Import.IOException))
+                        outputText <- Import.catch (Data.Text.IO.readFile $ tmpDir</>output) (\e -> return $ T.pack $ show (e :: Import.IOException))
                         let isInlineParser = takeBaseName output == "simple"
                         return $ if isInlineParser
                             then fromMaybe outputText (scrapeStringLike outputText (innerHTML "p"))
@@ -113,7 +114,7 @@ parse mFileName tmpDir parser docData = do
         renderError errorString = return $
             renderTags [
                     TagOpen "div" [("class", "alert-danger parser-message")],
-                    TagText $ pack errorString,
+                    TagText $ T.pack errorString,
                     TagClose "div"
                     ]
 
@@ -123,7 +124,7 @@ downloadPdfFileName = "download.pdf"
 htmlToPdf :: FilePath -> Import.Html -> IO (ProcessConfig () () (), FilePath)
 htmlToPdf direcotry htmlContent = do
     let input = "html.html"
-    Data.Text.IO.writeFile (direcotry</>input) $ pack $ renderHtml htmlContent
+    Data.Text.IO.writeFile (direcotry</>input) $ T.pack $ renderHtml htmlContent
     let output = downloadPdfFileName
     return (proc "weasyprint" ["--presentational-hints", input, output], output)
     --return (proc "pandoc" ["--pdf-engine=weasyprint", "-s", "-t", "html", "-o", output, input], output)
@@ -144,7 +145,7 @@ texToPdf direcotry docData'=do
     let output = downloadPdfFileName
     let input = takeBaseName output ++ ".tex"
     let docData = preProcessEditorData docData'
-    let document = Data.Text.unlines [
+    let document = T.unlines [
             "\\documentclass{article}"
             , "\\usepackage{biblatex}"
             , "\\addbibresource{bib.bib}"
@@ -246,7 +247,7 @@ textareaToYaml (Just textarea)= "header-includes: |\n" <> (yamlBlock (unTextarea
     removeDocumentClass tex= tex *=~/ [edBlockSensitive|\\documentclass[^\{]*\{[^\}]*\}///|]
     removeMinted::Text->Text
     removeMinted tex = (tex *=~/ [edBlockSensitive|\\usepackage[^\{]*\{[[:blank:]]*minted[[:blank:]]*\}///|]) *=~/ [edBlockSensitive|\\usemintedstyle[^\{]*\{[^\}]*\}///|]
-    yamlBlock tex= Data.Text.unlines $ (" " <>) <$> ["```{=latex}"] ++ Data.Text.lines (removeMinted $ removeDocumentClass tex) ++ ["```"]
+    yamlBlock tex= T.unlines $ (" " <>) <$> ["```{=latex}"] ++ T.lines (removeMinted $ removeDocumentClass tex) ++ ["```"]
 textareaToYaml _ =""
 
 unMaybeTextarea :: Maybe Textarea -> Text
